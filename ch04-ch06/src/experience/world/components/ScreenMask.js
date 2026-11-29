@@ -1,9 +1,12 @@
 import { Mesh, PlaneGeometry, ShaderMaterial, Uniform } from 'three';
+import gsap from 'gsap';
+import Experience from '../../Experience';
 
 export default class ScreenMask {
 
     constructor() {
 
+        this.experience = new Experience();
         this.setMask();
 
     }
@@ -33,6 +36,54 @@ export default class ScreenMask {
         });
 
         this.mesh = new Mesh(this.maskGeometry, this.maskMaterial);
+
+    }
+
+    fadeIn(onUpdate, onComplete) {
+
+        this.experience.currentWorld.scene.add(this.mesh);
+        gsap.to(
+            this.maskMaterial.uniforms.uAlpha,
+            {
+                duration: 0.5,
+                value: 1,
+                delay: 0,
+                onUpdate: () => {
+
+                    onUpdate?.();
+
+                },
+                onComplete: () => {
+
+                    onComplete?.();
+
+                }
+            }
+        );
+
+    }
+
+    fadeOut(onUpdate, onComplete) {
+
+        gsap.to(
+            this.maskMaterial.uniforms.uAlpha,
+            {
+                duration: 0.5,
+                value: 0,
+                delay: 0,
+                onUpdate: () => {
+
+                    onUpdate?.();
+
+                },
+                onComplete: () => {
+
+                    this.mesh.removeFromParent();
+                    onComplete?.();
+
+                }
+            }
+        );
 
     }
 

@@ -21,12 +21,11 @@ import PostEffectScene from './scenes/PostEffectScene';
 import PerformanceTestScene from './scenes/PerformanceTestScene';
 import HtmlMixingWebglScene from './scenes/HtmlMixingWebglScene';
 
-import ScreenMask from './components/ScreenMask';
 import config from '../config';
 import Experience from '../Experience';
 import gsap from 'gsap';
 
-const initialWorld = 'HtmlMixingWebglScene';
+const initialWorld = 'MutatedSkinScene';
 const sceneLabels = [];
 
 for (const scene in config) {
@@ -41,14 +40,15 @@ export default class WorldBuilder {
 
     constructor() {
 
+        this.experience = new Experience();
+        this.resources = this.experience.resources;
+        this.screenMask = this.experience.screenMask;
         this.loadingBar = document.querySelector('.loading-bar');
 
     }
 
     build() {
 
-        const experience = new Experience();
-        const resources = experience.resources;
         const worldScenes = {
 
             FoxScene: new FoxScene(config.FoxScene),
@@ -76,12 +76,11 @@ export default class WorldBuilder {
 
         };
 
-        experience.currentWorld = worldScenes[initialWorld];
-        experience.renderer.changeWorld(experience.currentWorld);
-        this.screenMask = new ScreenMask();
-        experience.currentWorld.scene.add(this.screenMask.mesh);
+        this.experience.currentWorld = worldScenes[initialWorld];
+        this.experience.renderer.changeWorld(this.experience.currentWorld);
+        this.experience.currentWorld.scene.add(this.screenMask.mesh);
         
-        resources.on('progress', event => {
+        this.resources.on('progress', event => {
 
             const { loaded, total } = event;
             const progressRatio = loaded / total;
@@ -100,23 +99,7 @@ export default class WorldBuilder {
         this.loadingBar.classList.add('ended');
         this.loadingBar.style.transform = '';
 
-         gsap.to(
-            this.screenMask.maskMaterial.uniforms.uAlpha,
-            { 
-                duration: 0.5,
-                value: 0,
-                delay: 0,
-                onUpdate: () => {
-                    onUpdate?.();
-                },
-                onComplete: () => {
-                    
-                    this.screenMask.mesh.removeFromParent();
-                    onComplete?.();                    
-                
-                }
-            }
-        );
+        this.screenMask.fadeOut(onUpdate, onComplete);
 
     }
 

@@ -82,9 +82,10 @@ export default class World {
 
         }
 
+        this.experience.currentWorld = this;
+        this.renderer.changeWorld(this);
         this.camera.startControls();
         this.postProcessor.alive();
-        this.renderer.changeWorld(this);
         this.experience.ready = true;
 
     }

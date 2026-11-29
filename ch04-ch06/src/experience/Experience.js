@@ -5,11 +5,11 @@ import Time from './utils/Time';
 import Renderer from './Renderer';
 import Resourecs from './utils/Resources';
 import sources from './sources';
+import ScreenMask from './world/components/ScreenMask';
 import WorldBuilder, { initialWorld, sceneLabels } from './world/WorldBuilder';
 
 import GUI from 'lil-gui';
 import Stats from 'stats.js';
-
 
 let instance = null;
 
@@ -42,6 +42,7 @@ export default class Experience {
         this.renderer = new Renderer();
         this.time = new Time(this.renderer.instance);
         this.events = new Events();
+        this.screenMask = new ScreenMask();
         this.worldBuilder = new WorldBuilder();
         this.worlds = this.worldBuilder.build();
 
@@ -65,7 +66,7 @@ export default class Experience {
             window.setTimeout(() => {
 
                 this.worldBuilder.revealScene(
-                    null,                    
+                    null,
                     () => {
 
                         this.debug.hideAll().show();
@@ -106,8 +107,20 @@ export default class Experience {
     changeWorld(world) {
 
         this.currentWorld?.suspend();
-        this.currentWorld = this.worlds[world];
-        this.currentWorld.alive();
+        this.screenMask.fadeIn(
+            null,
+            () => {
+
+                this.worlds[world].alive();
+                this.currentWorld.scene.add(this.screenMask.mesh);
+
+                setTimeout(() => {
+
+                    this.screenMask.fadeOut();
+
+                }, 0);
+            }
+        );        
 
     }
 

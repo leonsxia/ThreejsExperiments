@@ -12,6 +12,20 @@ export default class HtmlMixingWebglScene extends World {
 
     }
 
+    alive() {
+
+        super.alive();
+        this.addPointsHtml();
+
+    }
+
+    suspend() {
+
+        super.suspend();
+        this.removePointsHtml();
+
+    }
+
     init() {
 
         this.setAxes();
@@ -115,9 +129,19 @@ export default class HtmlMixingWebglScene extends World {
         this.point2Element.appendChild(this.point2Label);
         this.point2Element.appendChild(this.point2Text);
 
+    }
+
+    addPointsHtml() {
+
         this.customModuleHtml.appendChild(this.point0Element);
         this.customModuleHtml.appendChild(this.point1Element);
         this.customModuleHtml.appendChild(this.point2Element);
+
+    }
+
+    removePointsHtml() {
+
+        this.customModuleHtml.innerHTML = '';
 
     }
 
