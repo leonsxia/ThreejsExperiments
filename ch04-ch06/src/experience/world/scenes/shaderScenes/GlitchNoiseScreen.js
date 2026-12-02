@@ -112,12 +112,11 @@ export default class GlitchNoiseScreen extends World {
     setMesh() {
 
         this.screen = new Mesh(
-            new RoundedBoxGeometry(1, 1, 0.05, 3, 0.01),
+            new RoundedBoxGeometry(0.364, 0.28, 0.05, 3, 0.01),
             this.material
         );
         this.screen.position.set(- 0.066, 0.258, 0.168);
-        this.screen.scale.set(0.364, 0.28, 1);
-        this.material.uniforms.uScale.value.set(0.364, 0.28);
+        this.material.uniforms.uScale.value.set(this.screen.geometry.parameters.width, this.screen.geometry.parameters.height);
 
         this.television.add(this.screen);
 
@@ -195,13 +194,13 @@ export default class GlitchNoiseScreen extends World {
 
         this.debugGui.screenFolder.add(this.screen.scale, 'x', 0, 1, .001)
             .name('scaleX')
-            .onChange(value => this.material.uniforms.uScale.value.x = value);
+            .onChange(value => this.material.uniforms.uScale.value.x = value * this.screen.geometry.parameters.width);
         this.debugGui.screenFolder.add(this.screen.scale, 'y', 0, 1, .001)
             .name('scaleY')
-            .onChange(value => this.material.uniforms.uScale.value.y = value);
+            .onChange(value => this.material.uniforms.uScale.value.y = value * this.screen.geometry.parameters.height);
         this.debugGui.screenFolder.add(this.screen.scale, 'z', 0, 1, .001)
             .name('scaleZ')
-            .onChange(value => this.material.uniforms.uScale.value.z = value);
+            .onChange(value => this.material.uniforms.uScale.value.z = value * this.screen.geometry.parameters.depth);
 
         this.debugGui.screenFolder.add({ value: 'grey1' }, 'value')
             .options(this.shaderObject.maps)
