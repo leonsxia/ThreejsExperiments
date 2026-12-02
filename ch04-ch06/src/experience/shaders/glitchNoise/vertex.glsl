@@ -8,8 +8,6 @@ uniform float uGlitchStrength;
 varying vec3 vPosition;
 varying vec2 vUv;
 
-#include ../includes/random2D.glsl
-
 void main()
 {
     // position

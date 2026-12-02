@@ -1,4 +1,4 @@
-import { Mesh, BoxGeometry, MeshStandardMaterial, ShaderMaterial, Vector2, Uniform, Color, AdditiveBlending, SRGBColorSpace, AmbientLight, PointLight, SpotLight, PointLightHelper, SpotLightHelper } from 'three';
+import { Mesh, BoxGeometry, MeshStandardMaterial, ShaderMaterial, Vector2, Uniform, Color, AdditiveBlending, SRGBColorSpace, AmbientLight, PointLight, SpotLight, PointLightHelper, SpotLightHelper, Texture } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import CustomShaderMaterial from 'three-custom-shader-material/vanilla';
 import World from '../World';
@@ -49,7 +49,7 @@ export default class GlitchNoiseScreen extends World {
         Object.assign(this.debugObject, this.sceneConfig.renderer);
 
         this.shaderObject = {
-            color: '#c7e7ff',
+            color: '#5a787c',
             maps: {
                 'grey1': this.resources.items.grey1,
                 'grey2': this.resources.items.grey2,
@@ -80,7 +80,9 @@ export default class GlitchNoiseScreen extends World {
 
     setMaterial() {
 
-        this.material = new ShaderMaterial({
+        this.material = new CustomShaderMaterial({
+            // CSM
+            baseMaterial: MeshStandardMaterial,
             vertexShader,
             fragmentShader,
             uniforms: {
@@ -90,21 +92,24 @@ export default class GlitchNoiseScreen extends World {
                 uStripesGlitchStrengthMod2: new Uniform(8.76),
                 uStripesGlitchFalloff: new Uniform(1),
                 uStripesStrength: new Uniform(1),
-                uColor: new Uniform(new Color(this.shaderObject.color)),
-                uStripesFlowSpeedY: new Uniform(1),
-                uStripesSegments: new Uniform(5),
+                // uColor: new Uniform(new Color(this.shaderObject.color)),
+                uStripesFlowSpeedY: new Uniform(0.538),
+                uStripesSegments: new Uniform(4),
                 uStripesSharpness: new Uniform(2),
                 uNoiseScale: new Uniform(370),
                 uNoiseGlitchFrequency: new Uniform(100),
                 uNoiseStrength: new Uniform(1),
-                uThreshold: new Uniform(0.5),
-                uMap: new Uniform(this.shaderObject.maps.grey1)
+                uThreshold: new Uniform(0.5)
             },
             // MeshStandardMaterial
             transparent: true,
             // depthWrite: false,
             // side: DoubleSide,
-            blending: AdditiveBlending
+            blending: AdditiveBlending,
+            color: new Color(this.shaderObject.color),
+            map: this.resources.items.grey1,
+            emissive: new Color(this.shaderObject.color),
+            emissiveIntensity: 2.72
         });
 
     }
@@ -148,7 +153,6 @@ export default class GlitchNoiseScreen extends World {
             });
 
         // shader
-        
         this.debugGui.shaderFolder.add(this.material.uniforms.uStripesGlitchStrengthMod1, 'value', 0, 10, .01)
             .name('stripesGlitchStrengthMod1');
 
@@ -161,7 +165,10 @@ export default class GlitchNoiseScreen extends World {
         this.debugGui.shaderFolder.add(this.material.uniforms.uStripesStrength, 'value', 0, 1, .01)
             .name('stripesStrength');
         this.debugGui.shaderFolder.addColor(this.shaderObject, 'color')
-            .onChange(value => this.material.uniforms.uColor.value.set(value));
+            .onChange(value => {
+                this.material.color.set(value);
+                this.material.emissive.set(value);
+            });
 
         this.debugGui.shaderFolder.add(this.material.uniforms.uStripesFlowSpeedY, 'value', 0, 1, .001)
             .name('stripesFlowSpeedY')
@@ -184,6 +191,9 @@ export default class GlitchNoiseScreen extends World {
         this.debugGui.shaderFolder.add(this.material.uniforms.uThreshold, 'value', 0, 1, .01)
             .name('threshold');
 
+        this.debugGui.shaderFolder.add(this.material, 'emissiveIntensity', 0, 20, .01)
+            .name('emmissiveIntensity');
+
         // screen
         this.debugGui.screenFolder.add(this.screen.position, 'x', -1, 1, .001)
             .name('positionX');
@@ -205,7 +215,7 @@ export default class GlitchNoiseScreen extends World {
         this.debugGui.screenFolder.add({ value: 'grey1' }, 'value')
             .options(this.shaderObject.maps)
             .name('Screen Map')
-            .onChange(value => this.material.uniforms.uMap.value = value);
+            .onChange(value => this.material.map = value);
 
         // light
         this.debugGui.lightFolder.add(this.ambientLight, 'intensity', 0, 1, .01).name('Ambient Intensity');

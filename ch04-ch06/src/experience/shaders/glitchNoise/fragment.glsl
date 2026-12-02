@@ -1,6 +1,5 @@
 uniform float uTime;
 uniform vec2 uScale;
-uniform vec3 uColor;
 uniform float uStripesFlowSpeedY;
 uniform float uStripesSegments;
 uniform float uStripesSharpness;
@@ -12,7 +11,6 @@ uniform float uNoiseScale;
 uniform float uNoiseGlitchFrequency;
 uniform float uNoiseStrength;
 uniform float uThreshold;
-uniform sampler2D uMap;
 
 varying vec3 vPosition;
 varying vec2 vUv;
@@ -23,7 +21,7 @@ varying vec2 vUv;
 void main()
 {
     // map color
-    vec4 mapColor = texture2D(uMap, vUv);
+    vec4 mapColor = texture2D(map, vUv);
 
     // stripes
     float stripesFlowSpeedY = uStripesFlowSpeedY * sin(uTime * 20.0) * sin(uTime * 15.0);
@@ -47,8 +45,8 @@ void main()
 
     // final color
     float alpha = smoothstep(0.0, remap(uThreshold, 0.0, 1.0, 0.5, 1.0), mix(noiseStrength, stripes, stripesGlitchStrength));
-    vec3 finalColor = mix(uColor, mapColor.rgb, stripesGlitchStrength);
-    gl_FragColor = vec4(finalColor, alpha);
+    vec3 finalColor = mix(diffuse, mapColor.rgb, stripesGlitchStrength);
+    csm_FragColor = vec4(finalColor, alpha) + mix(vec4(emissive, 0.0), vec4(0.0), stripesGlitchStrength);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
 }
