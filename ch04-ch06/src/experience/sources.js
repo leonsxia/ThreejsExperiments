@@ -148,6 +148,10 @@ const sourceMaps = {
             name: 'displacementMap',
             type: 'texture',
             path: 'textures/displacement/displacementMap.png'
+        }, {
+            name: 'leon',
+            type: 'texture',
+            path: 'textures/leon.jpg'
         }
     ],
     cubeTexture: [
@@ -225,6 +229,10 @@ const sourceMaps = {
             name: 'damagedHelmet',
             type: 'gltfModel',
             path: 'models/DamagedHelmet/glTF/DamagedHelmet.gltf'
+        }, {
+            name: 'televisionVintage',
+            type: 'gltfModel',
+            path: 'models/ployHaven/Television_01_1k/Television_01_1k.gltf'
         }
     ]
 };

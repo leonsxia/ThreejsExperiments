@@ -278,5 +278,17 @@ export default {
             far: 100,
             position: [4, 1, - 4]
         }
+    },
+    GlitchNoiseScreen: {
+        camera: {
+            fov: 25,
+            near: 0.1,
+            far: 100,
+            position: [1, 0.5, 1],
+            target: [0, 0.2, 0]
+        },
+        renderer: {
+            clearColor: '#000'
+        }
     }
 };

@@ -20,12 +20,13 @@ import ProceduralTerrainScene from './scenes/shaderScenes/ProceduralTerrainScene
 import PostEffectScene from './scenes/PostEffectScene';
 import PerformanceTestScene from './scenes/PerformanceTestScene';
 import HtmlMixingWebglScene from './scenes/HtmlMixingWebglScene';
+import GlitchNoiseScreen from './scenes/shaderScenes/GlitchNoiseScreen';
 
 import config from '../config';
 import Experience from '../Experience';
 import gsap from 'gsap';
 
-const initialWorld = 'MutatedSkinScene';
+const initialWorld = 'GlitchNoiseScreen';
 const sceneLabels = [];
 
 for (const scene in config) {
@@ -72,7 +73,8 @@ export default class WorldBuilder {
             ProceduralTerrainScene: new ProceduralTerrainScene(config.ProceduralTerrainScene),
             PostEffectScene: new PostEffectScene(config.PostEffectScene),
             PerformanceTestScene: new PerformanceTestScene(config.PerformanceTestScene),
-            HtmlMixingWebglScene: new HtmlMixingWebglScene(config.HtmlMixingWebglScene)
+            HtmlMixingWebglScene: new HtmlMixingWebglScene(config.HtmlMixingWebglScene),
+            GlitchNoiseScreen: new GlitchNoiseScreen(config.GlitchNoiseScreen)
 
         };
 
