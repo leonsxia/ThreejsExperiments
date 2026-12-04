@@ -1,2 +1,2 @@
 *.blend1
-/ch06/*.hdr
+/ch06/**/*.hdr
