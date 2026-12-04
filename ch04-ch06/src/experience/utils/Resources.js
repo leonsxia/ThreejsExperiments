@@ -3,7 +3,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader, DRACO_GLTF_CONFIG } from 'three/addons/loaders/DRACOLoader.js';
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import EventEmitter from './EventEmitter';
+import Experience from '../Experience';
 
 export default class Resourecs extends EventEmitter {
 
@@ -12,6 +14,8 @@ export default class Resourecs extends EventEmitter {
         super();
 
         this.sources = sources;
+
+        this.renderer = new Experience().renderer;
 
         this.items = {};
         this.toLoad = this.sources.length;
@@ -31,6 +35,7 @@ export default class Resourecs extends EventEmitter {
         this.loaders.textureLoader = new TextureLoader();
         this.loaders.cubeTextureLoader = new CubeTextureLoader();
         this.loaders.hdrLoader = new HDRLoader();
+        this.loaders.ktx2Loader = new KTX2Loader();
 
         // DRACO
         this.loaders.dracoLoader = new DRACOLoader();
@@ -39,6 +44,10 @@ export default class Resourecs extends EventEmitter {
 
         // font
         this.loaders.fontLoader = new FontLoader();
+
+        // KTX2
+        this.loaders.ktx2Loader.detectSupport(this.renderer.instance);
+        this.loaders.gltfLoader.setKTX2Loader(this.loaders.ktx2Loader);
 
     }
 
@@ -64,6 +73,19 @@ export default class Resourecs extends EventEmitter {
                 case 'texture':
 
                     this.loaders.textureLoader
+                        .loadAsync(source.path)
+                        .then((file) => {
+
+                            this.sourceLoaded(source, file);
+
+                        }
+                    );
+
+                    break;
+
+                case 'ktx2':
+
+                    this.loaders.ktx2Loader
                         .loadAsync(source.path)
                         .then((file) => {
 

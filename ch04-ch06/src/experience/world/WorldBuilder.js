@@ -21,12 +21,13 @@ import PostEffectScene from './scenes/PostEffectScene';
 import PerformanceTestScene from './scenes/PerformanceTestScene';
 import HtmlMixingWebglScene from './scenes/HtmlMixingWebglScene';
 import GlitchNoiseScreen from './scenes/shaderScenes/GlitchNoiseScreen';
+import PortalScene from './scenes/shaderScenes/PortalScene';
 
 import config from '../config';
 import Experience from '../Experience';
 import gsap from 'gsap';
 
-const initialWorld = 'GlitchNoiseScreen';
+const initialWorld = 'PortalScene';
 const sceneLabels = [];
 
 for (const scene in config) {
@@ -74,7 +75,8 @@ export default class WorldBuilder {
             PostEffectScene: new PostEffectScene(config.PostEffectScene),
             PerformanceTestScene: new PerformanceTestScene(config.PerformanceTestScene),
             HtmlMixingWebglScene: new HtmlMixingWebglScene(config.HtmlMixingWebglScene),
-            GlitchNoiseScreen: new GlitchNoiseScreen(config.GlitchNoiseScreen)
+            GlitchNoiseScreen: new GlitchNoiseScreen(config.GlitchNoiseScreen),
+            PortalScene: new PortalScene(config.PortalScene)
 
         };
 

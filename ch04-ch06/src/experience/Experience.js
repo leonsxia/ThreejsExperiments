@@ -38,8 +38,8 @@ export default class Experience {
         // setup
         this.debug = new Debug();
         this.sizes = new Sizes();
-        this.resources = new Resourecs(sources);
         this.renderer = new Renderer();
+        this.resources = new Resourecs(sources);
         this.time = new Time(this.renderer.instance);
         this.events = new Events();
         this.screenMask = new ScreenMask();

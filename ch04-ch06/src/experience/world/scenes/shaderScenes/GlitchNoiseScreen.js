@@ -51,7 +51,7 @@ export default class GlitchNoiseScreen extends World {
         this.shaderObject = {
             color: '#5a787c',
             maps: {
-                'grey1': this.resources.items.grey1,
+                'grey1': this.resources.items.portalTexture,
                 'grey2': this.resources.items.grey2,
                 'grey3': this.resources.items.grey3,
                 'grey4': this.resources.items.grey4,

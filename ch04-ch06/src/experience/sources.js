@@ -154,6 +154,13 @@ const sourceMaps = {
             path: 'textures/leon.jpg'
         }
     ],
+    ktx2: [
+        {
+            name: 'portalTexture',
+            type: 'ktx2',
+            path: 'models/portal/baked.ktx2'
+        }
+    ],
     cubeTexture: [
         {
             name: 'environmentMapTexture',
@@ -233,6 +240,10 @@ const sourceMaps = {
             name: 'televisionVintage',
             type: 'gltfModel',
             path: 'models/ployHaven/Television_01_1k/Television_01_1k.gltf'
+        }, {
+            name: 'portalScene',
+            type: 'gltfModel',
+            path: 'models/portal/portal_scene_merged.glb'
         }
     ]
 };

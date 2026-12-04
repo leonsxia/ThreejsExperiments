@@ -290,5 +290,16 @@ export default {
         renderer: {
             clearColor: '#000'
         }
+    },
+    PortalScene: {
+        camera: {
+            fov: 25,
+            near: 0.1,
+            far: 100,
+            position: [20, 16, 20]
+        },
+        renderer: {
+            clearColor: '#000'
+        }
     }
 };
