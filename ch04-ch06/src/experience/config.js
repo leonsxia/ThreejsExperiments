@@ -299,7 +299,7 @@ export default {
             position: [20, 16, 20]
         },
         renderer: {
-            clearColor: '#000'
+            clearColor: '#14171a'
         }
     }
 };
