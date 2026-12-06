@@ -1,6 +1,7 @@
 uniform float uTime;
 uniform vec2 uScale;
 uniform float uStripesFlowSpeedY;
+uniform float uStripesFrequency;
 uniform float uStripesSegments;
 uniform float uStripesSharpness;
 uniform float uStripesGlitchStrengthMod1;
@@ -25,7 +26,7 @@ void main()
 
     // stripes
     float stripesFlowSpeedY = uStripesFlowSpeedY * sin(uTime * 20.0) * sin(uTime * 15.0);
-    float stripes = mod((vPosition.y - stripesFlowSpeedY) * uStripesSegments, 1.0);
+    float stripes = mod((vUv.y * uStripesFrequency - stripesFlowSpeedY) * uStripesSegments, 1.0);
     stripes = pow(stripes, uStripesSharpness);
 
     // stripes glitch

@@ -94,6 +94,7 @@ export default class GlitchNoiseScreen extends World {
                 uStripesStrength: new Uniform(1),
                 // uColor: new Uniform(new Color(this.shaderObject.color)),
                 uStripesFlowSpeedY: new Uniform(0.538),
+                uStripesFrequency: new Uniform(0.5),
                 uStripesSegments: new Uniform(4),
                 uStripesSharpness: new Uniform(2),
                 uNoiseScale: new Uniform(370),
@@ -171,7 +172,10 @@ export default class GlitchNoiseScreen extends World {
             });
 
         this.debugGui.shaderFolder.add(this.material.uniforms.uStripesFlowSpeedY, 'value', 0, 1, .001)
-            .name('stripesFlowSpeedY')
+            .name('stripesFlowSpeedY');
+
+        this.debugGui.shaderFolder.add(this.material.uniforms.uStripesFrequency, 'value', 0, 10, .01)
+            .name('stripesFrequency');
 
         this.debugGui.shaderFolder.add(this.material.uniforms.uStripesSegments, 'value', 1, 25, 1)
             .name('stripesSegments');
