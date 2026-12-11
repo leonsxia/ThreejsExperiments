@@ -56,7 +56,6 @@ export default class PortalScene extends World {
 
     setMaterial() {
 
-        this.resources.items.portalTexture.flipY = false;
         this.bakedMaterial = new MeshBasicMaterial({ map: this.resources.items.portalTexture });        
         this.poleLightMaterial = new MeshStandardMaterial({ emissive: '#FFD413', emissiveIntensity: 1 });
 
