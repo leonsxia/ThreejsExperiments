@@ -1,6 +1,7 @@
 import './style.css';
 import ReactDOM from 'react-dom/client';
 import { Canvas } from '@react-three/fiber';
+import { Bvh } from '@react-three/drei';
 import Experience from './Experience';
 
 const root = ReactDOM.createRoot(document.querySelector('#root'));;
@@ -14,8 +15,11 @@ root.render(
             far: 200,
             position: [- 4, 3, 6]
         }}
+        onPointerMissed={() => { console.log('you missed!') }}
     >
         <color attach="background" args={['#211d20']} />
-        <Experience />
+        <Bvh>
+            <Experience />
+        </Bvh>
     </Canvas>
 );

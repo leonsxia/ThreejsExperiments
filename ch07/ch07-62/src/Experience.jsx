@@ -1,7 +1,19 @@
-import { OrbitControls, SoftShadows } from '@react-three/drei';
+import { useRef } from 'react';
+import { OrbitControls, SoftShadows, useGLTF, meshBounds } from '@react-three/drei';
 import { Perf } from 'r3f-perf';
 
 export default function Experience() {
+
+    const cubeRef = useRef();
+
+    const eventHandler = (event) => {
+
+        console.log('the event occurred');
+        cubeRef.current.material.color.set(`hsl(${Math.random() * 360}, 100%, 75%)`);
+
+    };
+
+    const hamburger = useGLTF('./model/hamburger.glb');
 
     return <>
 
@@ -25,12 +37,24 @@ export default function Experience() {
         />
         <ambientLight intensity={1.5} />
 
-        <mesh position-x={- 2} castShadow >
+        <mesh position-x={- 2} castShadow
+            onClick={(event) => { event.stopPropagation(); }}
+            onPointerEnter={(event) => { event.stopPropagation(); }}
+        >
             <sphereGeometry />
             <meshStandardMaterial color="orange" />
         </mesh>
 
-        <mesh position-x={2} scale={1.5} castShadow>
+        <mesh
+            ref={cubeRef}
+            raycast={meshBounds}
+            position-x={2}
+            scale={1.5}
+            castShadow
+            onClick={eventHandler}
+            onPointerEnter={() => { document.body.style.cursor = 'pointer'; }}
+            onPointerLeave={() => { document.body.style.cursor = 'default'; }}
+        >
             <boxGeometry />
             <meshStandardMaterial color="mediumpurple" />
         </mesh>
@@ -39,6 +63,17 @@ export default function Experience() {
             <planeGeometry />
             <meshStandardMaterial color="greenyellow" />
         </mesh>
+
+        <primitive
+            object={hamburger.scene}
+            scale={15}
+            onClick={(event) => {
+
+                console.log(event.object);
+                event.stopPropagation();
+
+            }}
+        />
 
     </>;
 
