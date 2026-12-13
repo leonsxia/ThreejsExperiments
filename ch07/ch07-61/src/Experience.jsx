@@ -61,7 +61,7 @@ export default function Experience() {
         <OrbitControls ref={controlsRef} makeDefault />
 
         <Center>
-            <mesh geometry={nodes.PortalScene.geometry} position={nodes.PortalScene.position}>
+            <mesh geometry={nodes.PortalScene.geometry}>
                 <meshBasicMaterial map={compressedBakedTexture} />
             </mesh>
             <mesh geometry={nodes.PoleLightLamp000.geometry} position={nodes.PoleLightLamp000.position}>
