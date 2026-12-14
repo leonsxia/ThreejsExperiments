@@ -11,16 +11,20 @@ export default function Fox(props) {
         animationName: { options: animations.names }
     });
 
-    fox.scene.traverse(object => {
+    useEffect(() => {
 
-        if (object.isMesh) {
+        fox.scene.traverse(object => {
 
-            object.castShadow = true;
-            object.receiveShadow = true;
+            if (object.isMesh) {
 
-        }
+                object.castShadow = true;
+                object.receiveShadow = true;
 
-    });
+            }
+
+        });
+
+    }, []);    
 
     useEffect(() => {
 
