@@ -1,0 +1,46 @@
+import { OrbitControls, SoftShadows } from '@react-three/drei';
+import { Perf } from 'r3f-perf';
+import { Physics, RigidBody } from '@react-three/rapier';
+
+export default function Experience() {
+
+    return <>
+
+        <Perf position="top-left" />
+
+        <OrbitControls makeDefault />
+        <SoftShadows size={20} samples={100} focus={0} />
+
+        <directionalLight castShadow position={[1, 2, 3]} intensity={4.5} />
+        <ambientLight intensity={1.5} />
+
+        <Physics debug>
+            <RigidBody type="dynamic" colliders="ball">
+                <mesh castShadow position={[- 2, 2, 0]}>
+                    <sphereGeometry />
+                    <meshStandardMaterial color="orange" />
+                </mesh>
+            </RigidBody>
+
+            <RigidBody type="dynamic">
+                <mesh castShadow position={[2, 2, 0]}>
+                    <boxGeometry args={[3, 2, 1]} />
+                    <meshStandardMaterial color="mediumpurple" />
+                </mesh>
+                <mesh castShadow position={[2, 2, 3]}>
+                    <boxGeometry />
+                    <meshStandardMaterial color="mediumpurple" />
+                </mesh>
+            </RigidBody>
+
+            <RigidBody type="fixed">
+                <mesh receiveShadow position-y={- 1.25}>
+                    <boxGeometry args={[10, 0.5, 10]} />
+                    <meshStandardMaterial color="greenyellow" />
+                </mesh>
+            </RigidBody>
+        </Physics>
+
+    </>;
+
+};

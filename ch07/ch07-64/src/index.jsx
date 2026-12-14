@@ -5,7 +5,7 @@ import { Canvas } from '@react-three/fiber';
 import { Leva } from 'leva';
 import Experience from './Experience';
 
-const root = ReactDOM.createRoot(document.querySelector('#root'));;
+const root = ReactDOM.createRoot(document.querySelector('#root'));
 
 root.render(
     <StrictMode>

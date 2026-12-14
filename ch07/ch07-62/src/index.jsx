@@ -4,7 +4,7 @@ import { Canvas } from '@react-three/fiber';
 import { Bvh } from '@react-three/drei';
 import Experience from './Experience';
 
-const root = ReactDOM.createRoot(document.querySelector('#root'));;
+const root = ReactDOM.createRoot(document.querySelector('#root'));
 
 root.render(
     <Canvas
