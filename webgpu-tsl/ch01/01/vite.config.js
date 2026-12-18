@@ -23,7 +23,7 @@ export default {
             configureServer(server) {
                 server.watcher.on('all', (event, file) => {
                     if (normalizePath(file).startsWith(server.config.publicDir))
-                        server.ws.send({ type: 'full-reload' })
+                        server.ws.send({ type: 'full-reload' });
                 });
             }
         }

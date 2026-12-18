@@ -97,6 +97,7 @@ renderer.setClearColor('#111111');
 const directionalLight = new DirectionalLight('#ffffff', 4.5);
 directionalLight.castShadow = true;
 directionalLight.position.set(2, 0.75, - 1).normalize().multiplyScalar(10);
+directionalLight.shadow.mapSize.set(1024, 1024);
 directionalLight.shadow.camera.top = 10;
 directionalLight.shadow.camera.bottom = - 10;
 directionalLight.shadow.camera.left = - 10;
