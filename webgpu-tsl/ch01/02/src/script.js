@@ -78,7 +78,7 @@ renderer.setClearColor('#111111');
 
     const fade = uv().sub(0.5).length().smoothstep(0.5, 0.2);
     // material.outputNode = vec4(vec3(fade), 1);
-    material.opacityNode = float(fade);
+    material.opacityNode = fade;
 
     // const noise = vertexStage(mx_noise_vec3(uv().mul(4)));
     const noise = mx_noise_vec3(uv().mul(4)).toVarying('vertexNoise');
