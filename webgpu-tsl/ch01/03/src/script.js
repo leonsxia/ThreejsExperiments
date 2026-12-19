@@ -1,6 +1,16 @@
-import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
-import { vec2, vec3, vec4, float, checker, uv, time, positionLocal, sin, mx_noise_vec3, vertexStage } from 'three/tsl';
+import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, BoxGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap, Color } from 'three/webgpu';
+import {
+    vec2, vec3, vec4, float,
+    checker, uv, screenUV, screenCoordinate, viewportUV, time,
+    modelPosition, modelDirection, modelScale,
+    positionLocal, positionWorld, positionGeometry, normalLocal, normalWorld, normalView, cameraPosition,
+    cameraViewMatrix, modelNormalMatrix, modelWorldMatrix, positionViewDirection, cameraWorldMatrix,
+    sin, mx_noise_vec3, vertexStage, color, pow,
+    userData, attribute,
+    materialColor
+} from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
 
 /**
  * base
@@ -73,6 +83,10 @@ renderer.setClearColor('#111111');
     const geometry = new PlaneGeometry(10, 10, 10, 10);
     const material = new MeshStandardNodeMaterial({ map: texture });
 
+    // material references
+    const pattern = vec3(checker(uv().mul(4)));
+    material.colorNode = materialColor.mul(pattern);
+
     const mesh = new Mesh(geometry, material);
     mesh.rotation.x = - Math.PI * 0.5;
     mesh.receiveShadow = true;
@@ -83,14 +97,86 @@ renderer.setClearColor('#111111');
  * dummy
  */
 {
+    // const geometry = new BoxGeometry(1, 1, 1, 10, 10, 10);
     const geometry = new TorusKnotGeometry(0.5, 0.24, 128, 32);
     const material = new MeshStandardNodeMaterial();
 
+    // material.colorNode = color(1, 0, 0);
+
+    // position references
+    // material.outputNode = vec4(positionLocal, 1);
+    // material.outputNode = vec4(positionWorld, 1);
+    // material.outputNode = vec4(positionGeometry, 1);
+
+    // uv references
+    // material.outputNode = vec4(uv(), 1, 1);
+
+    // normal references
+    // material.outputNode = vec4(modelNormalMatrix.mul(normalLocal), 1);
+    // material.outputNode = vec4(normalWorld, 1);
+    // material.outputNode = vec4(normalView, 1);
+    material.outputNode = vec4(vec3(cameraViewMatrix.mul(vec4(normalWorld, 0)).xyz), 1);
+    // material.outputNode = vec4(vec3(cameraPosition.sub(positionWorld).dot(normalWorld).sub(1)), 1);
+    // material.outputNode = vec4(vec3(pow(cameraPosition.sub(positionWorld).normalize().dot(normalWorld.normalize()).smoothstep(0.8, 0), 2)), 1);
+
+    // screen and viewport references
+    // material.outputNode = vec4(screenUV, 1, 1);
+    // material.outputNode = vec4(screenCoordinate.div(1000), 1, 1);
+    // material.outputNode = vec4(viewportUV, 1, 1);
+    // renderer.setViewport(100, 100, sizes.width / 4, sizes.height / 4);
+
+    // model and camera references
+    // material.outputNode = vec4(modelPosition, 1);
+    // material.outputNode = vec4(modelDirection, 1);
+    // material.outputNode = vec4(modelScale, 1);
+
+    // material.outputNode = vec4(userData('foo'), 1);
+
+    // setTimeout(() => {
+
+    //     mesh.userData.foo.set('orange');
+
+    // }, 2000);
+
+    // attributes
+    // material.outputNode = vec4(attribute('uv'), 1, 1);
+    // material.outputNode = vec4(attribute('position'), 1);    
+
     const mesh = new Mesh(geometry, material);
+    mesh.userData.foo = new Color('#705DF2');
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.position.y = 1;
     scene.add(mesh);
+
+    // transform controls
+    const transformControls = new TransformControls(camera, canvas);
+    transformControls.attach(mesh);
+    scene.add(transformControls.getHelper());
+
+    transformControls.addEventListener('dragging-changed', event => {
+
+        controls.enabled = !event.value;
+
+    });
+
+    window.addEventListener('keydown', event => {
+
+        if (event.key === 'g') {
+
+            transformControls.setMode('translate');
+
+        } else if (event.key === 'r') {
+
+            transformControls.setMode('rotate');
+
+        } else if (event.key === 's') {
+
+            transformControls.setMode('scale');
+
+        }
+
+    });
 }
 
 /**
