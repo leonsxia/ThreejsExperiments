@@ -1,4 +1,5 @@
-import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
+import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
+import { vec2, vec3, vec4, float, checker, uv, time, positionLocal, sin, mx_noise_vec3, vertexStage } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 /**
@@ -69,10 +70,21 @@ renderer.setClearColor('#111111');
  * floor
  */
 {
-    const mesh = new Mesh(
-        new PlaneGeometry(10, 10),
-        new MeshStandardMaterial({ map: texture })
-    );
+    const geometry = new PlaneGeometry(10, 10, 10, 10);
+    const material = new MeshStandardNodeMaterial({
+        map: texture,
+        transparent: true
+    });
+
+    const fade = uv().sub(0.5).length().smoothstep(0.5, 0.2);
+    // material.outputNode = vec4(vec3(fade), 1);
+    material.opacityNode = float(fade);
+
+    // const noise = vertexStage(mx_noise_vec3(uv().mul(4)));
+    const noise = mx_noise_vec3(uv().mul(4)).toVarying('vertexNoise');
+    material.colorNode = noise;
+
+    const mesh = new Mesh(geometry, material);
     mesh.rotation.x = - Math.PI * 0.5;
     mesh.receiveShadow = true;
     scene.add(mesh);
@@ -83,7 +95,23 @@ renderer.setClearColor('#111111');
  */
 {
     const geometry = new TorusKnotGeometry(0.5, 0.24, 128, 32);
-    const material = new MeshStandardMaterial();
+    const material = new MeshStandardNodeMaterial({
+        color: '#ff0000',
+        metalness: 0.5,
+        roughness: 0.25
+    });
+    
+    const pattern = checker(
+        uv()
+            .add(time.mul(0.02))
+            .mul(vec2(40, 5))
+    );
+    material.colorNode = vec3(pattern, 0, 0);
+    material.roughnessNode = pattern;
+
+    const zOffset = sin(time.add(positionLocal.y.mul(3))).mul(0.4);
+    material.positionNode = positionLocal.add(vec3(0, 0, zOffset));
+
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = true;
     mesh.receiveShadow = true;

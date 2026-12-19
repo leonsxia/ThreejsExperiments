@@ -1,0 +1,16 @@
+{
+  "name": "ch01-03",
+  "version": "0.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "type": "module",
+  "devDependencies": {
+    "vite": "^8.4.4"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  }
+}
