@@ -97,6 +97,35 @@ renderer.setClearColor('#111111');
     mesh.receiveShadow = true;
     mesh.position.y = 1;
     scene.add(mesh);
+
+    // transform controls
+    const transformControls = new TransformControls(camera, canvas);
+    transformControls.attach(mesh);
+    scene.add(transformControls.getHelper());
+
+    transformControls.addEventListener('dragging-changed', event => {
+
+        controls.enabled = !event.value;
+
+    });
+
+    window.addEventListener('keydown', event => {
+
+        if (event.key === 'g') {
+
+            transformControls.setMode('translate');
+
+        } else if (event.key === 'r') {
+
+            transformControls.setMode('rotate');
+
+        } else if (event.key === 's') {
+
+            transformControls.setMode('scale');
+
+        }
+
+    });
 }
 
 /**
