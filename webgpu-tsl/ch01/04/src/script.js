@@ -1,6 +1,9 @@
 import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
-import { vec2, vec3, vec4, float, checker, uv, time, positionLocal, sin, mx_noise_vec3, vertexStage } from 'three/tsl';
+import { uv } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { Inspector } from 'three/addons/inspector/Inspector.js';
+import TSLGraphEditor from 'three/addons/inspector/extensions/tsl-graph/TSLGraphEditor.js';
 
 /**
  * base
@@ -59,7 +62,10 @@ controls.enableDamping = true;
 const renderer = new WebGPURenderer({
     canvas: canvas,
     antialias: true
+    // forceWebGL: true
 });
+renderer.inspector = new Inspector();
+renderer.inspector.addTab(new TSLGraphEditor());
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = PCFShadowMap;
 renderer.setSize(sizes.width, sizes.height);
@@ -75,22 +81,31 @@ renderer.setClearColor('#111111');
         map: texture,
         transparent: true
     });
+    material.userData.graphId = 'floor-physical';
 
-    const fade = uv().sub(0.5).length().smoothstep(0.5, 0.2);
+    const fade = uv().sub(0.5).length().smoothstep(0.5, 0.2)
+        .toVar('fade')
+        .debug()
+        .toInspector('FloorFade');
     material.opacityNode = fade;
 
     const mesh = new Mesh(geometry, material);
     mesh.rotation.x = - Math.PI * 0.5;
     mesh.receiveShadow = true;
     scene.add(mesh);
+
+    // const program = await renderer.debug.getShaderAsync(scene, camera, mesh);
+    // console.log(program.vertexShader);
+    // console.log(program.fragmentShader);
 }
 
 /**
- * dummy
+ * Torus
  */
 {
     const geometry = new TorusKnotGeometry(0.5, 0.24, 128, 32);
     const material = new MeshStandardNodeMaterial();
+    material.userData.graphId = 'torus-physical';
 
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = true;
@@ -126,6 +141,13 @@ renderer.setClearColor('#111111');
         }
 
     });
+
+    // tweaks
+    const gui = renderer.inspector.createParameters('Torus');
+    gui.add(material, 'roughness', 0, 1);
+    gui.add(material, 'metalness', 0, 1);
+    gui.addColor(material, 'color');
+    gui.add(material, 'wireframe');
 }
 
 /**
