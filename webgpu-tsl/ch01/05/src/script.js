@@ -1,7 +1,13 @@
-import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
-import { uv } from 'three/tsl';
+import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, BoxGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
+import {
+    uv, time,
+    sin, remap, hash, rand,
+    vec2, vec3, float,
+    mx_noise_float, mx_noise_vec3, positionWorld, positionLocal, rotate
+} from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { Inspector } from 'three/addons/inspector/Inspector.js';
 
 /**
  * base
@@ -61,6 +67,7 @@ const renderer = new WebGPURenderer({
     canvas: canvas,
     antialias: true
 });
+renderer.inspector = new Inspector();
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = PCFShadowMap;
 renderer.setSize(sizes.width, sizes.height);
@@ -80,6 +87,30 @@ renderer.setClearColor('#111111');
     const fade = uv().sub(0.5).length().smoothstep(0.5, 0.2);
     material.opacityNode = fade;
 
+    // material.colorNode = time.sin().remap(-1, 1, 0, 1); // time.sin().mul(0.5).add(0.5); // sin(time);
+    // const pattern = hash(uv().x.mul(100));
+    const glitch = {
+        frequency: 1,
+        scale: 100
+    };
+
+    const glitchFn = () => {
+
+        const seed = rand(vec2(time.mul(glitch.frequency).floor()));
+        const pattern = rand(uv().add(seed).mul(glitch.scale).floor());
+        // material.opacityNode = pattern.mul(fade);
+        material.colorNode = vec3(pattern);
+        material.needsUpdate = true;
+
+    }
+
+    glitchFn();
+
+    // tweaks
+    const gui = renderer.inspector.createParameters('Glitch Noise');
+    gui.add(glitch, 'frequency', 0, 200, .1).onChange(glitchFn);
+    gui.add(glitch, 'scale', 0, 300, .1).onChange(glitchFn);
+
     const mesh = new Mesh(geometry, material);
     mesh.rotation.x = - Math.PI * 0.5;
     mesh.receiveShadow = true;
@@ -87,11 +118,26 @@ renderer.setClearColor('#111111');
 }
 
 /**
- * dummy
+ * torus
  */
 {
     const geometry = new TorusKnotGeometry(0.5, 0.24, 128, 32);
+    // const geometry = new BoxGeometry();
     const material = new MeshStandardNodeMaterial();
+
+    // const noise = mx_noise_float(uv().mul(vec2(50, 10)));
+    // const noise = mx_noise_float(positionWorld.mul(4));
+    // material.colorNode = vec3(noise);
+    const noise = mx_noise_vec3(positionWorld.mul(10));
+    material.colorNode = noise;
+
+    const angle = time.add(positionLocal.y).sin();
+    const newXZ = rotate(positionLocal.xz, angle);
+    material.positionNode = vec3(
+        newXZ.x,
+        positionLocal.y,
+        newXZ.y
+    );
 
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = true;
