@@ -1,5 +1,7 @@
-import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
-import { uv } from 'three/tsl';
+import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap, Color, Float32BufferAttribute } from 'three/webgpu';
+import { uv, uniform, uniformArray, time, vec2,
+    positionWorld, color, attribute, bufferAttribute
+} from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import {Inspector} from 'three/addons/inspector/Inspector.js';
@@ -74,6 +76,18 @@ renderer.inspector = new Inspector();
  */
 {
     const geometry = new PlaneGeometry(10, 10, 10, 10);
+    const count = geometry.getAttribute('position').count;
+    const randomArr = [];
+
+    for (let i = 0; i < count; i++) {
+
+        randomArr[i] = Math.random();
+
+    }
+
+    const randomBuffer = new Float32BufferAttribute(randomArr, 1);
+    // geometry.setAttribute('aRandom', randomBuffer);
+
     const material = new MeshStandardNodeMaterial({
         map: texture,
         transparent: true
@@ -82,6 +96,10 @@ renderer.inspector = new Inspector();
     const fade = uv().sub(0.5).length().smoothstep(0.5, 0.2);
     material.opacityNode = fade;
 
+    // const aRandom = attribute('aRandom');
+    const aRandom = bufferAttribute(randomBuffer, 'float');
+    material.colorNode = aRandom;
+
     const mesh = new Mesh(geometry, material);
     mesh.rotation.x = - Math.PI * 0.5;
     mesh.receiveShadow = true;
@@ -89,11 +107,31 @@ renderer.inspector = new Inspector();
 }
 
 /**
- * dummy
+ * torus
  */
 {
     const geometry = new TorusKnotGeometry(0.5, 0.24, 128, 32);
     const material = new MeshStandardNodeMaterial();
+
+    const frequencies = uniform(vec2(2, 0.25));
+    // const uColor = uniform(color('crimson'));
+    const uColor = uniform(new Color('crimson'));
+    const uColors = uniformArray([
+        new Color('#0b5d79'),
+        new Color('#5ed6c2'),
+        new Color('#feedaa'),
+        new Color('#fc8f74'),
+        new Color('#cf2c65')
+    ]);
+    const pattern = positionWorld.y
+        .mul(frequencies.x)
+        .sub(time.mul(frequencies.y))
+        .fract()
+        .mul(uColors.array.length)
+        .floor()
+        .toInt();
+    // material.colorNode = uColor.mul(pattern);
+    material.colorNode = uColors.element(pattern);
 
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = true;
@@ -129,6 +167,12 @@ renderer.inspector = new Inspector();
         }
 
     });
+
+    // tweaks
+    const gui = renderer.inspector.createParameters('Torus Knot');
+    gui.add(frequencies.value, 'x', 0, 10, .01).name('positionFrequency');
+    gui.add(frequencies.value, 'y', 0, 10, .01).name('timeFrequency');
+    // gui.addColor(uColor, 'value').name('color');
 }
 
 /**
