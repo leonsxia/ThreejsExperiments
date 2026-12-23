@@ -1,5 +1,7 @@
-import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap } from 'three/webgpu';
-import { uv } from 'three/tsl';
+import { PerspectiveCamera, Scene, WebGPURenderer, TextureLoader, PlaneGeometry, TorusKnotGeometry, BoxGeometry, MeshStandardNodeMaterial, Mesh, DirectionalLight, AmbientLight, Timer, SRGBColorSpace, PCFShadowMap,
+    MirroredRepeatWrapping
+ } from 'three/webgpu';
+import { uv, rotateUV, texture, triplanarTexture, vec2, vec4, positionLocal, positionWorld, normalLocal, normalWorld, float, mix, materialColor, oscSine, time, blendDodge, blendBurn, blendColor, saturation, grayscale, vibrance, hue } from 'three/tsl';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { TransformControls } from 'three/addons/controls/TransformControls.js';
 import {Inspector} from 'three/addons/inspector/Inspector.js';
@@ -15,8 +17,8 @@ const scene = new Scene();
 
 // loader
 const textureLoader = new TextureLoader();
-const texture = await textureLoader.loadAsync('./uvChecker.png');
-texture.colorSpace = SRGBColorSpace;
+const uvChecker = await textureLoader.loadAsync('./uvChecker.png');
+uvChecker.colorSpace = SRGBColorSpace;
 
 /**
  * sizes
@@ -75,9 +77,46 @@ renderer.inspector = new Inspector();
 {
     const geometry = new PlaneGeometry(10, 10, 10, 10);
     const material = new MeshStandardNodeMaterial({
-        map: texture,
+        // map: texture,
+        color: 'crimson',
         transparent: true
     });
+
+    uvChecker.wrapS = MirroredRepeatWrapping;
+    uvChecker.wrapT = MirroredRepeatWrapping;
+    uvChecker.repeat.set(3, 3);
+    uvChecker.rotation = 1;
+    // material.colorNode = texture(uvChecker, rotateUV(uv().mul(3), 1, vec2(0.5, 0.5)));
+
+    const oscillation = oscSine(time.mul(0.2));
+    // material.colorNode = mix(
+    //     texture(uvChecker).rgb,
+    //     materialColor,
+    //     oscillation
+    // );
+
+    // material.colorNode = blendDodge(
+    //     texture(uvChecker).rgb,
+    //     materialColor
+    // );
+
+    // material.colorNode = blendBurn(
+    //     texture(uvChecker).rgb,
+    //     materialColor
+    // );
+
+    // material.colorNode = blendColor(
+    //     vec4(texture(uvChecker).rgb, 0.7),
+    //     vec4(materialColor, 0.5)
+    // );
+
+    // material.colorNode = saturation(texture(uvChecker).rgb, oscillation.mul(2));
+
+    // material.colorNode = grayscale(texture(uvChecker).rgb);
+
+    // material.colorNode = vibrance(texture(uvChecker).rgb, oscillation);
+
+    material.colorNode = hue(texture(uvChecker).rgb, time);
 
     const fade = uv().sub(0.5).length().smoothstep(0.5, 0.2);
     material.opacityNode = fade;
@@ -86,6 +125,10 @@ renderer.inspector = new Inspector();
     mesh.rotation.x = - Math.PI * 0.5;
     mesh.receiveShadow = true;
     scene.add(mesh);
+
+    // tweaks
+    const gui = renderer.inspector.createParameters('Floor');
+    gui.addColor(material, 'color');
 }
 
 /**
@@ -93,7 +136,17 @@ renderer.inspector = new Inspector();
  */
 {
     const geometry = new TorusKnotGeometry(0.5, 0.24, 128, 32);
+    // const geometry = new BoxGeometry();
     const material = new MeshStandardNodeMaterial();
+
+    material.colorNode = triplanarTexture(
+        texture(uvChecker),
+        null,
+        null,
+        float(1),
+        positionWorld,
+        normalWorld
+    );
 
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = true;
