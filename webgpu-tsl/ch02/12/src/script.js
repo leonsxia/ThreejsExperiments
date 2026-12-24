@@ -193,12 +193,12 @@ const ambientLight = new AmbientLight('#859dff', 1.25);
 scene.add(ambientLight);
 
 // debug
-const lightGui = renderer.inspector.createParameters('Lights').close();
-lightGui.addColor(directionalLight, 'color').name('directionalColor');
-lightGui.add(directionalLight, 'intensity', 0, 5, .01).name('directionalIntensity');
+const lightsGui = renderer.inspector.createParameters('Lights').close();
+lightsGui.addColor(directionalLight, 'color').name('directionalColor');
+lightsGui.add(directionalLight, 'intensity', 0, 5, .01).name('directionalIntensity');
 
-lightGui.addColor(ambientLight, 'color').name('ambientColor');
-lightGui.add(ambientLight, 'intensity', 0, 5, .01).name('ambientIntensity');
+lightsGui.addColor(ambientLight, 'color').name('ambientColor');
+lightsGui.add(ambientLight, 'intensity', 0, 5, .01).name('ambientIntensity');
 
 /**
  * animate
