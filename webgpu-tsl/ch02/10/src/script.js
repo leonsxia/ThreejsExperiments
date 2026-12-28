@@ -1,6 +1,7 @@
 import { PerspectiveCamera, Scene, WebGPURenderer, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Timer, DoubleSide } from 'three/webgpu';
 import {
-    uv
+    uv, Fn, vec2, vec3, positionLocal, positionGeometry, rotate, time, float, min, mul,
+    mx_noise_vec3, mx_noise_float
 } from 'three/tsl';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -87,8 +88,53 @@ scene.add(model.scene);
     const material = new MeshBasicNodeMaterial({
         side: DoubleSide,
         transparent: true,
-        depthWrite: false
+        depthWrite: false,
+        // wireframe: true,
+        color: '#7e583a'
     });
+
+    // position
+    material.positionNode = Fn(() => {
+
+        // const newPosition = positionGeometry.toVar();
+        const newPosition = positionLocal;
+        
+        // twist
+        const angle = positionLocal.y
+            .mul(0.3)   // frequency
+            .sub(time.mul(0.2)) // speed
+            .sin()
+            .mul(3);    // amplitude
+        newPosition.xz.assign(rotate(newPosition.xz, angle));
+
+        // wind
+        const windCoordinates = newPosition
+            .sub(vec3(0, time.mul(0.3), 0))
+            .mul(0.4);  // frequency
+        const windStrength = uv().y.mul(5);
+
+        const wind = mx_noise_vec3(windCoordinates).mul(windStrength);
+        newPosition.addAssign(wind);
+
+        return newPosition;
+
+    })();
+
+    // opacity
+    const smoke = mx_noise_float(
+        uv()
+        .mul(vec2(3, 2))    // frequency
+        .sub(vec2(0, time.mul(0.1)))    // animate
+    );
+    // const edgeFade = uv().y.mul(10);
+    // const edgeFade = uv().y.oneMinus();
+    const edgeFade = min(
+        uv().y.mul(10),             // bottom
+        uv().y.oneMinus(),          // top
+        uv().x.mul(5),              // left
+        uv().x.oneMinus().mul(5)    // right
+    );
+    material.opacityNode = mul(smoke, edgeFade).clamp(0, 1);
 
     // mesh
     const mesh = new Mesh(geometry, material);
